@@ -1,7 +1,7 @@
 export type Project = {
   slug: string;
   title: string;
-  category: "Web development" | "Full stack" | "Creative development";
+  category: "Web development" | "Full stack" | "Creative development" | "Games";
   summary: string;
   details: string[];
   stack: string[];
@@ -9,11 +9,60 @@ export type Project = {
   imageAlt: string;
   imageNote?: string;
   private?: boolean;
+  websiteUrl?: string;
   externalUrl?: string;
   externalLabel?: string;
 };
 
 export const projects: Project[] = [
+  {
+    slug: "porto-rosa-3d",
+    title: "Porto Rosa 3D",
+    category: "Games",
+    summary:
+      "An interactive coastal city built with Three.js and a C++/WebAssembly simulation, with moving traffic, changing daylight and a postcard camera.",
+    details: [
+      "Built a stylised seaside city with reusable neighbourhoods, ink outlines, ocean rendering and real-time shadows.",
+      "Developed a C++ simulation compiled to WebAssembly for vehicles, pedestrians, boats and birds.",
+      "Added landmark tours, ride-along cameras, day and night lighting, touch controls and postcard image exports.",
+      "Supported reduced motion by starting the city paused when that preference is enabled.",
+    ],
+    stack: ["Three.js", "TypeScript", "C++", "WebAssembly", "Vite"],
+    image: "/images/projects/porto-rosa-3d.png",
+    imageAlt:
+      "Porto Rosa's colourful waterfront, with pink hotels, palm-lined streets, a viaduct and a lighthouse beside the sea.",
+    websiteUrl: "https://porto-rosa-3d.vercel.app/",
+    externalUrl: "https://github.com/FocalAgency/porto-rosa-3d",
+    externalLabel: "View source on GitHub",
+  },
+  {
+    slug: "crown-and-cove",
+    title: "Crown & Cove",
+    category: "Games",
+    summary:
+      "A 3D island-building game set on a fictional Cornish coast in 1860, combining terrain sculpting, settlement building, rivers, tides and changing seasons.",
+    details: [
+      "Developed a C++ terrain engine compiled to WebAssembly, with a shared grid for editing, rendering and picking.",
+      "Built tools for terrain sculpting, tree planting and placing buildings, roads, piers and bridges.",
+      "Added procedural island seeds, drainage simulation, tides, weather and seasonal settlement growth.",
+      "Implemented browser-local autosaves, saved island previews in IndexedDB, and undo and redo for editing.",
+    ],
+    stack: [
+      "Three.js",
+      "TypeScript",
+      "C++",
+      "WebAssembly",
+      "IndexedDB",
+      "Blender",
+      "Vite",
+    ],
+    image: "/images/projects/crown-and-cove.png",
+    imageAlt:
+      "Crown and Cove's island editor with forested mountains, a waterfall, coastal villages and a bridge leading to a castle.",
+    websiteUrl: "https://crown-and-cove.vercel.app/",
+    externalUrl: "https://github.com/FocalAgency/crown-and-cove",
+    externalLabel: "View source on GitHub",
+  },
   {
     slug: "focal-studio",
     title: "Focal Studio Agency",
@@ -110,6 +159,8 @@ export const projects: Project[] = [
       "The image shows the public Lunim film site for context; it is not a screenshot of the private admin module. Source code is private.",
     private: true,
   },
+
+
 ];
 
 export const profile: {

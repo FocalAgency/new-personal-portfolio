@@ -10,6 +10,7 @@ const filters = [
   "Web development",
   "Full stack",
   "Creative development",
+  "Games",
 ] as const;
 
 export function ProjectGallery({ projects }: { projects: Project[] }) {
@@ -96,7 +97,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
         {visible.map((project) => (
           <article
             data-reveal
-            className="group/project relative min-w-0 [@media(min-width:1001px)]:even:mt-[72px] [&:hover_img]:[filter:grayscale(0)] [&:hover_img]:[transform:scale(1.025)] [&:focus-within_img]:[filter:grayscale(0)] [&:focus-within_img]:[transform:scale(1.025)]"
+            className="group/project relative min-w-0 [&:hover_img]:[filter:grayscale(0)] [&:hover_img]:[transform:scale(1.025)] [&:focus-within_img]:[filter:grayscale(0)] [&:focus-within_img]:[transform:scale(1.025)]"
             key={project.slug}
           >
             <button
@@ -114,10 +115,21 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                 <Image
                   src={project.image}
                   alt={project.imageAlt}
-                  className="object-cover object-top [filter:grayscale(1)] [transition:filter_0.65s_var(--ease),transform_0.65s_var(--ease)] motion-reduce:[filter:grayscale(1)]"
+                  className={`object-cover [transition:filter_0.65s_var(--ease),transform_0.65s_var(--ease)] ${
+                    project.category === "Games"
+                      ? "object-center"
+                      : "object-top [filter:grayscale(1)] motion-reduce:[filter:grayscale(1)]"
+                  }`}
+                  quality={project.category === "Games" ? 85 : undefined}
                   fill
                   sizes="(max-width: 760px) 90vw, 45vw"
                 />
+                {project.category === "Games" && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-[inherit] [box-shadow:inset_0_0_0_1px_#ffffff33,inset_0_-32px_48px_-30px_#0009]"
+                  />
+                )}
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute right-[16px] bottom-[16px] inline-flex min-h-[44px] items-center gap-[14px] rounded-full bg-off-white px-[16px] text-[12px] font-medium text-ink shadow-[0_4px_20px_#0002] transition-opacity duration-200 group-data-[tracking=true]/image:opacity-0 [@media(hover:none)]:opacity-100! motion-reduce:opacity-100! motion-reduce:transition-none [&_svg]:text-accent-ink"
@@ -220,6 +232,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                 src={selected.image}
                 alt={selected.imageAlt}
                 className="object-cover object-top"
+                quality={selected.category === "Games" ? 85 : undefined}
                 fill
                 sizes="(max-width: 760px) 90vw, 660px"
               />
@@ -249,18 +262,31 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
                   ))}
                 </ul>
               </div>
-              {selected.externalUrl && (
-                <div className="mt-[24px] flex items-center [border-top:1px_solid_#333] pt-[20px]">
-                  <a
-                    className="inline-flex min-h-[44px] items-center justify-between gap-[28px] rounded-[3px] bg-off-white px-[16px] py-0 text-[12px] font-[600] text-ink [transition:background_0.2s] [&:hover]:bg-[#d5d5d5] [&_svg]:text-accent-ink"
-                    href={selected.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${selected.externalLabel} (opens in a new tab)`}
-                  >
-                    {selected.externalLabel}{" "}
-                    <ArrowIcon width="16" height="16" />
-                  </a>
+              {(selected.websiteUrl || selected.externalUrl) && (
+                <div className="mt-[24px] flex flex-wrap items-center gap-3 [border-top:1px_solid_#333] pt-[20px]">
+                  {[
+                    ...(selected.websiteUrl
+                      ? [{ url: selected.websiteUrl, label: "View website" }]
+                      : []),
+                    ...(selected.externalUrl
+                      ? [{ url: selected.externalUrl, label: selected.externalLabel }]
+                      : []),
+                  ].map(({ url, label }, index) => (
+                    <a
+                      key={url}
+                      className={`inline-flex min-h-[44px] items-center justify-between gap-[28px] rounded-[3px] px-[16px] py-0 text-[12px] font-[600] [transition:background_0.2s] ${
+                        index === 0
+                          ? "bg-off-white text-ink [&:hover]:bg-[#d5d5d5] [&_svg]:text-accent-ink"
+                          : "[box-shadow:inset_0_0_0_1px_#555] text-off-white [&:hover]:bg-[#252525] [&_svg]:text-accent"
+                      }`}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${label} (opens in a new tab)`}
+                    >
+                      {label} <ArrowIcon width="16" height="16" />
+                    </a>
+                  ))}
                 </div>
               )}
             </div>

@@ -16,6 +16,8 @@ const contentSecurityPolicy = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  images: { qualities: [75, 85] },
+  experimental: { agentUpgrade: "security" },
   async headers() {
     return [
       {

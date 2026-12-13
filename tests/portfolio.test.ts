@@ -8,10 +8,17 @@ import {
   skillGroups,
 } from "../src/data/portfolio.ts";
 
-test("selected projects lead with Focal Studio and exclude removed work", async () => {
+test("selected projects lead with both games and exclude removed work", async () => {
   assert.deepEqual(
     projects.map(({ slug }) => slug),
-    ["focal-studio", "tabb", "block", "moonstone"],
+    [
+      "porto-rosa-3d",
+      "crown-and-cove",
+      "focal-studio",
+      "tabb",
+      "block",
+      "moonstone",
+    ],
   );
   assert.equal(new Set(projects.map(({ slug }) => slug)).size, projects.length);
 
@@ -68,4 +75,28 @@ test("contact, work history and skills supply the homepage without placeholder r
   assert.ok(
     skillGroups.every(({ label, items }) => label.trim() && items.length > 0),
   );
+});
+
+test("Games includes both browser projects with their source repositories", () => {
+  const games = projects.filter(({ category }) => category === "Games");
+  assert.deepEqual(
+    games.map(({ title }) => title),
+    ["Porto Rosa 3D", "Crown & Cove"],
+  );
+  assert.deepEqual(
+    games.map(({ externalUrl }) => externalUrl),
+    [
+      "https://github.com/FocalAgency/porto-rosa-3d",
+      "https://github.com/FocalAgency/crown-and-cove",
+    ],
+  );
+  assert.deepEqual(games.map(({ websiteUrl }) => websiteUrl), [
+    "https://porto-rosa-3d.vercel.app/",
+    "https://crown-and-cove.vercel.app/",
+  ]);
+  for (const game of games) {
+    assert.equal(game.externalLabel, "View source on GitHub");
+    assert.ok(game.stack.includes("Three.js"));
+    assert.ok(game.stack.includes("WebAssembly"));
+  }
 });
