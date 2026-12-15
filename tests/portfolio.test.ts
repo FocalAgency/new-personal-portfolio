@@ -91,7 +91,7 @@ test("Games includes both browser projects with their source repositories", () =
     ],
   );
   assert.deepEqual(games.map(({ websiteUrl }) => websiteUrl), [
-    "https://porto-rosa-3d.vercel.app/",
+    "https://porto-rosa-city.vercel.app/",
     "https://crown-and-cove.vercel.app/",
   ]);
   for (const game of games) {

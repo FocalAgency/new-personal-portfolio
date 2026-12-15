@@ -31,7 +31,7 @@ export const projects: Project[] = [
     image: "/images/projects/porto-rosa-3d.png",
     imageAlt:
       "Porto Rosa's colourful waterfront, with pink hotels, palm-lined streets, a viaduct and a lighthouse beside the sea.",
-    websiteUrl: "https://porto-rosa-3d.vercel.app/",
+    websiteUrl: "https://porto-rosa-city.vercel.app/",
     externalUrl: "https://github.com/FocalAgency/porto-rosa-3d",
     externalLabel: "View source on GitHub",
   },
