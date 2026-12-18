@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import "./globals.css";
 
 const archivo = localFont({
@@ -32,9 +33,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "Kasam Ali — Creative Developer" },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  await connection();
+
   return (
     <html lang="en-GB" data-scroll-behavior="smooth">
       <body className={`${archivo.variable} ${inter.variable}`}>
