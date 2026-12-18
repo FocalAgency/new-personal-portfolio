@@ -10,7 +10,6 @@ export function PageMotion() {
       cleanup();
       if (media.matches) return;
       const animations: Animation[] = [];
-      const timeouts: ReturnType<typeof setTimeout>[] = [];
       const root = document.documentElement;
       const photo = document.querySelector<HTMLElement>("[data-parallax]");
       const statement = document.querySelector<HTMLElement>("[data-statement]");
@@ -96,7 +95,7 @@ export function PageMotion() {
               Math.max(progress * (words.length + 3) - i, 0) / 3,
               1,
             );
-            const value = Math.round(111 + edge * 133);
+            const value = Math.round(130 + edge * 114);
             word.style.color = `rgb(${value},${value},${value})`;
           });
         }
@@ -104,35 +103,6 @@ export function PageMotion() {
       const schedule = () => {
         if (!frame) frame = requestAnimationFrame(render);
       };
-      const counters = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-counter]"),
-      );
-      const counted = new Set<Element>();
-      function count(el: HTMLElement) {
-        if (counted.has(el)) return;
-        counted.add(el);
-        const end = Number(el.dataset.counter);
-        const begin = performance.now();
-        const update = () => {
-          const progress = Math.min((performance.now() - begin) / 1400, 1);
-          el.textContent = Math.round(end * (1 - (1 - progress) ** 3))
-            .toString()
-            .padStart(2, "0");
-          if (progress < 1) timeouts.push(setTimeout(update, 32));
-        };
-        update();
-      }
-      const observer = new IntersectionObserver(
-        (entries) =>
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              count(entry.target as HTMLElement);
-              observer.unobserve(entry.target);
-            }
-          }),
-        { threshold: 0.5 },
-      );
-      counters.forEach((el) => observer.observe(el));
       const revealAnimations = new Map<HTMLElement, Animation>();
       const revealObserver = new IntersectionObserver(
         (entries) => {
@@ -143,17 +113,17 @@ export function PageMotion() {
             revealObserver.unobserve(element);
           });
         },
-        { threshold: 0.01 },
+        { rootMargin: "0px 0px 64px 0px" },
       );
       function observeReveal(element: HTMLElement) {
         if (revealAnimations.has(element)) return;
         const animation = element.animate(
           [
-            { opacity: 0, transform: "translateY(6px)" },
+            { opacity: 0.9, transform: "translateY(4px)" },
             { opacity: 1, transform: "translateY(0)" },
           ],
           {
-            duration: 450,
+            duration: 520,
             easing: "cubic-bezier(.2,.65,.3,1)",
             fill: "backwards",
           },
@@ -197,9 +167,7 @@ export function PageMotion() {
       schedule();
       cleanup = () => {
         cancelAnimationFrame(frame);
-        timeouts.forEach(clearTimeout);
         animations.forEach((animation) => animation.cancel());
-        observer.disconnect();
         revealObserver.disconnect();
         projectObserver.disconnect();
         document.removeEventListener("focusin", revealFocused);
@@ -211,9 +179,6 @@ export function PageMotion() {
           word.style.removeProperty("color");
         });
         photo?.style.removeProperty("transform");
-        counters.forEach((el) => {
-          el.textContent = String(el.dataset.counter).padStart(2, "0");
-        });
       };
     }
     setup();

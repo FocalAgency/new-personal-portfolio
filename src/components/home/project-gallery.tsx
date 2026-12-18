@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type PointerEvent } from "react";
+import { useState, type PointerEvent } from "react";
+import { useProjectPreview } from "./project-preview";
 import { profile, type Project } from "@/data/portfolio";
 import { ArrowIcon } from "@/components/ui/icons";
+import { ProjectShelf } from "./project-shelf";
 
 const filters = [
   "All work",
@@ -34,8 +36,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
     button.dataset.tracking = "true";
   }
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState<Project | null>(null);
+  const openPreview = useProjectPreview();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All work");
   const availableFilters = filters.filter(
     (label) =>
@@ -47,6 +48,9 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
     activeFilter === "All work"
       ? projects
       : projects.filter((project) => project.category === activeFilter);
+  const featured = activeFilter === "All work" ? visible.slice(0, 2) : visible;
+  const remaining = visible.slice(featured.length);
+
   return (
     <>
       <div data-reveal className="flex items-center justify-between gap-[24px] [border-top:1px_solid_var(--line)] pt-[20px] pb-[35px] [@media(max-width:760px)]:block [@media(max-width:760px)]:gap-0 [@media(max-width:760px)]:pt-[18px] [@media(max-width:760px)]:pb-[26px]">
@@ -59,12 +63,12 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
             <button
               key={label}
               type="button"
-              className="flex min-h-[44px] items-center gap-[14px] rounded-[30px] border border-solid border-transparent bg-transparent px-[17px] py-0 text-[12px] text-[#b1b1b1] [transition:background_0.2s,color_0.2s] [&:hover]:border-line [&:hover]:text-off-white aria-pressed:bg-off-white aria-pressed:text-ink aria-pressed:[&:hover]:text-ink [&[aria-pressed=true]>span]:text-accent-ink [&[aria-pressed=true]>span]:opacity-100 [@media(max-width:760px)]:gap-[6px] [@media(max-width:760px)]:px-[10px] [@media(max-width:760px)]:text-[10px]"
+              className="flex min-h-[44px] items-center gap-[14px] rounded-[30px] border border-solid border-transparent bg-transparent px-[17px] py-0 text-[12px] text-[#b1b1b1] [transition:background_0.2s,color_0.2s] [&:hover]:border-line [&:hover]:text-off-white aria-pressed:bg-off-white aria-pressed:text-ink aria-pressed:[&:hover]:text-ink [&[aria-pressed=true]>span]:text-accent-ink [&[aria-pressed=true]>span]:opacity-100 [@media(max-width:760px)]:gap-[6px] [@media(max-width:760px)]:px-[9px] [@media(max-width:760px)]:text-[12px]"
               aria-pressed={activeFilter === label}
               onClick={() => setFilter(label)}
             >
               {label}
-              <span className="mt-[10px] self-start text-[8px] opacity-[0.65] [@media(max-width:760px)]:mt-[12px] [@media(max-width:760px)]:text-[7px]">
+              <span className="mt-[10px] self-start text-[10px] text-muted">
                 {label === "All work"
                   ? projects.length.toString().padStart(2, "0")
                   : projects
@@ -75,7 +79,7 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
             </button>
           ))}
           <a
-            className="flex min-h-[44px] items-center gap-[14px] rounded-[30px] border border-solid border-transparent bg-transparent px-[17px] py-0 text-[12px] text-[#b1b1b1] [transition:background_0.2s,color_0.2s] [&:hover]:border-line [&:hover]:text-off-white [&_svg]:h-[14px] [&_svg]:w-[14px] [&_svg]:text-accent [@media(max-width:760px)]:gap-[6px] [@media(max-width:760px)]:px-[10px] [@media(max-width:760px)]:text-[10px]"
+            className="flex min-h-[44px] items-center gap-[14px] rounded-[30px] border border-solid border-transparent bg-transparent px-[17px] py-0 text-[12px] text-[#b1b1b1] [transition:background_0.2s,color_0.2s] [&:hover]:border-line [&:hover]:text-off-white [&_svg]:h-[14px] [&_svg]:w-[14px] [&_svg]:text-accent [@media(max-width:760px)]:gap-[6px] [@media(max-width:760px)]:px-[9px] [@media(max-width:760px)]:text-[12px]"
             href={
               profile.socials.find((social) => social.name === "GitHub")?.href
             }
@@ -94,22 +98,20 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
         </span>
       </div>
       <div data-project-grid className="grid grid-cols-2 items-start gap-x-[28px] gap-y-[65px] [@media(max-width:760px)]:grid-cols-[1fr] [@media(max-width:760px)]:gap-[42px]">
-        {visible.map((project) => (
+        {featured.map((project) => (
           <article
             data-reveal
-            className="group/project relative min-w-0 [&:hover_img]:[filter:grayscale(0)] [&:hover_img]:[transform:scale(1.025)] [&:focus-within_img]:[filter:grayscale(0)] [&:focus-within_img]:[transform:scale(1.025)]"
+            className="group/project relative min-w-0 [&:hover_img]:[filter:grayscale(0)] motion-safe:[&:hover_img]:[transform:scale(1.025)] [&:focus-within_img]:[filter:grayscale(0)] motion-safe:[&:focus-within_img]:[transform:scale(1.025)]"
             key={project.slug}
           >
             <button
               type="button"
               className="group/image block w-full rounded-[6px] border-0 bg-transparent p-0 text-left after:absolute after:inset-0 after:content-[''] focus-visible:[outline:2px_solid_var(--accent)] focus-visible:outline-offset-[5px]"
               aria-label={`Preview ${project.title}`}
+              aria-haspopup="dialog"
               onPointerMove={moveProjectControl}
               onPointerLeave={(event) => { event.currentTarget.dataset.tracking = "false"; }}
-              onClick={() => {
-                setSelected(project);
-                dialogRef.current?.showModal();
-              }}
+              onClick={() => openPreview(project)}
             >
               <span className="relative block aspect-[1.57] overflow-hidden rounded-[6px] bg-[#202020] [@media(max-width:760px)]:aspect-[1.5]">
                 <Image
@@ -181,118 +183,10 @@ export function ProjectGallery({ projects }: { projects: Project[] }) {
             </ul>
           </article>
         ))}
-      </div>
-      <dialog
-        ref={dialogRef}
-        className="w-[min(680px,calc(100%-32px))] max-w-none max-h-[calc(100dvh-32px)] overflow-auto rounded-[8px] border border-solid border-[#383838] bg-[#151515] p-0 text-off-white [color-scheme:dark] [scrollbar-color:#555_#151515] backdrop:bg-[rgba(0,0,0,0.78)]"
-        aria-labelledby="project-dialog-title"
-        onClose={() => setSelected(null)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
-      >
-        {selected && (
-          <div>
-            <div className="flex items-start justify-between gap-[20px] px-[28px] pt-[25px] pb-[22px] [@media(max-width:760px)]:px-[20px] [@media(max-width:760px)]:pt-[20px] [@media(max-width:760px)]:pb-[18px]">
-              <div>
-                <span className="block text-[11px] tracking-[0.05em] text-accent uppercase">
-                  {selected.category}
-                  {selected.private && " · Private project"}
-                </span>
-                <h3
-                  id="project-dialog-title"
-                  className="mt-[9px] [font-family:var(--font-display),sans-serif] text-[clamp(25px,3vw,35px)] leading-[1.1] font-[500] tracking-[-0.04em]"
-                >
-                  {selected.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="grid h-[44px] w-[44px] flex-[0_0_44px] place-items-center rounded-[50%] border border-solid border-[#555] bg-transparent text-off-white [&:hover]:bg-off-white [&:hover]:text-ink"
-                onClick={() => dialogRef.current?.close()}
-                aria-label="Close project preview"
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 3l10 10M13 3 3 13"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  />
-                </svg>
-              </button>
-            </div>
-            <div className="relative mx-[28px] my-0 aspect-[1.8] overflow-hidden rounded-[3px] bg-[#242424] [@media(max-width:760px)]:mx-[20px]">
-              <Image
-                src={selected.image}
-                alt={selected.imageAlt}
-                className="object-cover object-top"
-                quality={selected.category === "Games" ? 85 : undefined}
-                fill
-                sizes="(max-width: 760px) 90vw, 660px"
-              />
-            </div>
-            <div className="px-[28px] pt-[24px] pb-[28px] [@media(max-width:760px)]:p-[20px]">
-              <p className="max-w-[60ch] text-[14px] leading-[1.65] text-[#d2d2d2]">
-                {selected.summary}
-              </p>
-              {selected.imageNote && (
-                <p className="mt-[12px] max-w-[60ch] text-[12px] leading-[1.65] text-[#aaa]">
-                  {selected.imageNote}
-                </p>
-              )}
-              <div className="mt-[22px] flex flex-wrap items-baseline gap-x-[20px] gap-y-[10px] [@media(max-width:760px)]:block">
-                <span className="text-[11px] text-[#aaa]">Technologies</span>
-                <ul
-                  className="m-0 flex flex-wrap gap-x-[14px] gap-y-[4px] [@media(max-width:760px)]:mt-[10px]"
-                  aria-label={`${selected.title} technologies`}
-                >
-                  {selected.stack.map((tag) => (
-                    <li
-                      className="rounded-[20px] border-0 p-0 text-[12px] text-[#d2d2d2]"
-                      key={tag}
-                    >
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              {(selected.websiteUrl || selected.externalUrl) && (
-                <div className="mt-[24px] flex flex-wrap items-center gap-3 [border-top:1px_solid_#333] pt-[20px]">
-                  {[
-                    ...(selected.websiteUrl
-                      ? [{ url: selected.websiteUrl, label: "View website" }]
-                      : []),
-                    ...(selected.externalUrl
-                      ? [{ url: selected.externalUrl, label: selected.externalLabel }]
-                      : []),
-                  ].map(({ url, label }, index) => (
-                    <a
-                      key={url}
-                      className={`inline-flex min-h-[44px] items-center justify-between gap-[28px] rounded-[3px] px-[16px] py-0 text-[12px] font-[600] [transition:background_0.2s] ${
-                        index === 0
-                          ? "bg-off-white text-ink [&:hover]:bg-[#d5d5d5] [&_svg]:text-accent-ink"
-                          : "[box-shadow:inset_0_0_0_1px_#555] text-off-white [&:hover]:bg-[#252525] [&_svg]:text-accent"
-                      }`}
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${label} (opens in a new tab)`}
-                    >
-                      {label} <ArrowIcon width="16" height="16" />
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+        {remaining.length > 0 && (
+          <ProjectShelf projects={remaining} onPreview={openPreview} />
         )}
-      </dialog>
+      </div>
     </>
   );
 }

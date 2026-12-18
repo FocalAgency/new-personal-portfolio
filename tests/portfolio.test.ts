@@ -100,3 +100,10 @@ test("Games includes both browser projects with their source repositories", () =
     assert.ok(game.stack.includes("WebAssembly"));
   }
 });
+
+test("project previews distinguish deliverables from the technology stack", () => {
+  for (const project of projects) {
+    assert.ok(project.deliverables?.trim(), project.title);
+    assert.notEqual(project.deliverables, project.stack.join(", "));
+  }
+});
