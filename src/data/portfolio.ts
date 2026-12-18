@@ -3,6 +3,7 @@ export type Project = {
   title: string;
   category: "Web development" | "Full stack" | "Creative development" | "Games";
   summary: string;
+  deliverables: string;
   details: string[];
   stack: string[];
   image: string;
@@ -19,6 +20,7 @@ export const projects: Project[] = [
     slug: "porto-rosa-3d",
     title: "Porto Rosa 3D",
     category: "Games",
+    deliverables: "Interactive 3D city, guided tours and postcard exports",
     summary:
       "An interactive coastal city built with Three.js and a C++/WebAssembly simulation, with moving traffic, changing daylight and a postcard camera.",
     details: [
@@ -39,6 +41,7 @@ export const projects: Project[] = [
     slug: "crown-and-cove",
     title: "Crown & Cove",
     category: "Games",
+    deliverables: "Island editor, settlement simulation and saved worlds",
     summary:
       "A 3D island-building game set on a fictional Cornish coast in 1860, combining terrain sculpting, settlement building, rivers, tides and changing seasons.",
     details: [
@@ -67,6 +70,7 @@ export const projects: Project[] = [
     slug: "focal-studio",
     title: "Focal Studio Agency",
     category: "Full stack",
+    deliverables: "Agency website, service pages and project enquiry form",
     summary:
       "The agency website I designed and developed for Focal Studio, combining an editorial interface, responsive motion and a complete project enquiry flow.",
     details: [
@@ -95,6 +99,7 @@ export const projects: Project[] = [
     slug: "tabb",
     title: "Tabb platform migration",
     category: "Full stack",
+    deliverables: "Platform migration, member profiles and opportunities module",
     summary:
       "Contributing to the modernization of a filmmaking community platform, moving from Ruby on Rails toward a modular TypeScript architecture.",
     details: [
@@ -124,6 +129,7 @@ export const projects: Project[] = [
     slug: "block",
     title: "Hyperactive block reveal",
     category: "Creative development",
+    deliverables: "Animated page transitions and a responsive reveal grid",
     summary:
       "A GSAP-powered motion experiment that turns page transitions into a randomized grid of revealing blocks.",
     details: [
@@ -143,6 +149,7 @@ export const projects: Project[] = [
     slug: "moonstone",
     title: "Moonstone admin module",
     category: "Full stack",
+    deliverables: "Shared admin module, CMS integration and reusable components",
     summary:
       "Private administrative tooling for Lunim and Tabb, bringing shared components and structured content into one module.",
     details: [

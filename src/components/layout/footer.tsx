@@ -18,18 +18,19 @@ export function Footer() {
             KASAM ALI
           </a>
           <nav
-            className="flex flex-wrap gap-[20px] [@media(max-width:900px)]:col-span-full [@media(max-width:480px)]:gap-[24px]!"
+            className="flex flex-wrap gap-[20px] [@media(max-width:900px)]:col-span-full [@media(max-width:480px)]:gap-[16px]!"
             aria-label="Social links"
           >
             {profile.socials.map((social) => (
               <a
-                className="inline-flex min-h-[44px] items-center text-[13px] [&:hover]:text-accent-ink"
+                className="group inline-flex min-h-[44px] items-center gap-1.5 text-[14px] hover:text-accent-ink"
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 key={social.name}
               >
                 {social.name}
+                <ArrowIcon width="14" height="14" className="text-accent-ink motion-safe:transition-transform motion-safe:group-hover:rotate-45" />
               </a>
             ))}
           </nav>
